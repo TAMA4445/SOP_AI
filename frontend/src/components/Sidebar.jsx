@@ -1,154 +1,231 @@
 import React from 'react';
 import {
-  MessageSquarePlus,
-  MessageSquare,
-  ShieldCheck,
+  Brain,
+  Camera,
+  FolderOpen,
   LogOut,
-  User,
+  MessageSquare,
+  MessageSquarePlus,
+  ShieldCheck,
   Sliders,
-  CheckCircle2,
-  Building2
+  Trash2,
+  User,
 } from 'lucide-react';
 
 export default function Sidebar({
+  activeTab,
+  onSelectTab,
   sessions,
   activeSessionId,
   onSelectSession,
+  onDeleteSession,
   onNewChat,
   currentUser,
   onLogout,
   isDummyMode,
   onToggleDummy,
   isOpen,
-  onClose
+  onClose,
 }) {
+  const isAdmin = currentUser?.role === 'admin';
+
+  const navItems = [
+    { id: 'chat', label: 'Konsultasi SOP', icon: MessageSquare, badge: 'RAG' },
+    { id: 'vision', label: 'Inspeksi APD (CV)', icon: Camera, badge: 'CV' },
+    { id: 'incident', label: 'Analisis Insiden', icon: Brain, badge: 'ML' },
+    { id: 'documents', label: isAdmin ? 'Dokumen & Statistik' : 'Dokumen SOP', icon: FolderOpen },
+  ];
+
   return (
     <>
-      {/* Overlay untuk mobile */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-20 md:hidden backdrop-blur-xs"
+          className="fixed inset-0 bg-black/70 z-20 md:hidden backdrop-blur-xs"
           onClick={onClose}
         />
       )}
 
       <aside
-        className={`fixed md:static inset-y-0 left-0 z-30 w-72 bg-slate-950 border-r border-slate-800 flex flex-col transition-transform duration-200 ease-in-out font-sans ${
+        className={`fixed md:static inset-y-0 left-0 z-30 w-72 bg-slate-950 border-r border-slate-800/90 flex flex-col transition-transform duration-200 ease-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        {/* Header Logo */}
-        <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-amber-400 shadow-sm">
-              <ShieldCheck size={20} strokeWidth={2.2} />
+        {/* Brand Header */}
+        <div className="p-4 border-b border-slate-800/80 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400/20 to-amber-600/5 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/5">
+              <ShieldCheck size={21} strokeWidth={2.2} />
             </div>
             <div>
-              <h1 className="font-bold text-base tracking-tight text-white flex items-center gap-1.5">
+              <h1 className="font-extrabold text-base tracking-tight text-white flex items-center gap-1.5">
                 SOP-AI
-                <span className="text-[10px] bg-slate-800 text-amber-400 font-semibold px-1.5 py-0.2 rounded border border-slate-700">
+                <span className="text-[10px] bg-amber-500/15 text-amber-300 font-bold px-1.5 py-0.5 rounded-md border border-amber-500/30">
                   K3
                 </span>
               </h1>
-              <p className="text-[11px] text-slate-400">Portal Prosedur Pabrik</p>
+              <p className="text-[11px] text-slate-400">Asisten & Analitik K3 Pabrik</p>
             </div>
           </div>
         </div>
 
-        {/* Tombol Chat Baru */}
-        <div className="p-3">
+        {/* Main Navigation */}
+        <div className="p-3 space-y-1 border-b border-slate-800/70">
+          <div className="px-2 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+            Menu Utama
+          </div>
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  onSelectTab(item.id);
+                  if (onClose) onClose();
+                }}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-r from-amber-500/15 to-amber-500/5 text-amber-200 border border-amber-500/30 shadow-xs'
+                    : 'text-slate-400 hover:bg-slate-900 hover:text-slate-100 border border-transparent'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Icon size={16} className={active ? 'text-amber-400' : 'text-slate-500'} />
+                  <span>{item.label}</span>
+                </span>
+                {item.badge && (
+                  <span
+                    className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                      active
+                        ? 'bg-amber-500/20 text-amber-300'
+                        : 'bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* New Chat Button */}
+        <div className="px-3 pt-3 pb-1">
           <button
             onClick={() => {
+              onSelectTab('chat');
               onNewChat();
               if (onClose) onClose();
             }}
-            className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs transition-colors border border-slate-700 cursor-pointer active:scale-[0.99]"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 font-semibold text-xs transition-all border border-slate-700/80 hover:border-amber-500/40 cursor-pointer active:scale-[0.99]"
           >
-            <MessageSquarePlus size={16} className="text-amber-400" />
-            <span>Sesi Baru</span>
+            <MessageSquarePlus size={15} className="text-amber-400" />
+            <span>Sesi Chat Baru</span>
           </button>
         </div>
 
-        {/* Riwayat Sesi Percakapan */}
+        {/* Chat Sessions */}
         <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1">
-          <div className="px-2 pb-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+          <div className="px-2 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
             Riwayat Percakapan
           </div>
 
           {sessions.length === 0 ? (
-            <div className="px-3 py-6 text-center text-xs text-slate-400">
-              Belum ada riwayat. Ajukan pertanyaan seputar SOP atau K3.
+            <div className="px-3 py-6 text-center text-xs text-slate-500 leading-relaxed">
+              Belum ada riwayat. Mulai konsultasi SOP atau K3 sekarang.
             </div>
           ) : (
             sessions.map((sess) => {
-              const isActive = sess.session_id === activeSessionId;
+              const isActive = activeTab === 'chat' && sess.session_id === activeSessionId;
               return (
-                <button
+                <div
                   key={sess.session_id}
-                  onClick={() => {
-                    onSelectSession(sess.session_id);
-                    if (onClose) onClose();
-                  }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-left transition-colors group cursor-pointer ${
+                  className={`group flex items-center gap-1 rounded-xl transition-all ${
                     isActive
-                      ? 'bg-slate-800/90 text-white font-medium border border-slate-700'
-                      : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                      ? 'bg-slate-800/90 text-white border border-slate-700/90'
+                      : 'text-slate-400 hover:bg-slate-900/90 hover:text-slate-200 border border-transparent'
                   }`}
                 >
-                  <MessageSquare
-                    size={14}
-                    className={`flex-shrink-0 ${isActive ? 'text-amber-400' : 'text-slate-400'}`}
-                  />
-                  <span className="truncate flex-1">{sess.title || 'Sesi Percakapan'}</span>
-                </button>
+                  <button
+                    onClick={() => {
+                      onSelectTab('chat');
+                      onSelectSession(sess.session_id);
+                      if (onClose) onClose();
+                    }}
+                    className="flex-1 flex items-center gap-2.5 px-3 py-2 text-xs text-left min-w-0 cursor-pointer"
+                  >
+                    <MessageSquare
+                      size={13}
+                      className={`flex-shrink-0 ${isActive ? 'text-amber-400' : 'text-slate-500'}`}
+                    />
+                    <span className="truncate font-medium">
+                      {sess.title || 'Sesi Percakapan'}
+                    </span>
+                  </button>
+                  {onDeleteSession && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteSession(sess.session_id);
+                      }}
+                      className="opacity-0 group-hover:opacity-100 p-1.5 mr-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition-all cursor-pointer"
+                      title="Hapus sesi"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  )}
+                </div>
               );
             })
           )}
         </div>
 
-        {/* Switcher Mode Data */}
-        <div className="p-3 border-t border-slate-800 bg-slate-900/40">
-          <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-            <span className="flex items-center gap-1.5 font-medium text-[11px]">
-              <Sliders size={12} /> Status Mode
+        {/* Mode Switcher */}
+        <div className="p-3 border-t border-slate-800/80 bg-slate-900/30">
+          <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+            <span className="flex items-center gap-1.5 font-semibold text-[11px]">
+              <Sliders size={12} className="text-slate-500" /> Mode Koneksi
             </span>
             <button
               onClick={onToggleDummy}
-              className={`text-[10px] px-2 py-0.5 rounded font-medium transition-colors ${
+              className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition-colors cursor-pointer ${
                 isDummyMode
-                  ? 'bg-amber-950/70 text-amber-300 border border-amber-800/60'
-                  : 'bg-emerald-950/70 text-emerald-300 border border-emerald-800/60'
+                  ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                  : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
               }`}
             >
               {isDummyMode ? 'Mode Demo' : 'Backend Aktif'}
             </button>
           </div>
-          <p className="text-[10px] text-slate-400 leading-tight">
+          <p className="text-[10px] text-slate-500 leading-snug">
             {isDummyMode
-              ? 'Menampilkan data simulasi lokal untuk pengujian antarmuka.'
-              : 'Terhubung langsung ke API Flask port 5000.'}
+              ? 'Menggunakan simulasi lokal tanpa server backend.'
+              : 'Terhubung ke Flask API & model ML/RAG (port 5000).'}
           </p>
         </div>
 
-        {/* User Profile & Logout */}
-        <div className="p-3 border-t border-slate-800 flex items-center justify-between bg-slate-900/80">
+        {/* User Profile */}
+        <div className="p-3 border-t border-slate-800/80 flex items-center justify-between bg-slate-900/60">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 flex-shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 border border-slate-600/70 flex items-center justify-center text-slate-200 flex-shrink-0">
               <User size={15} />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-slate-200 truncate">
+              <div className="text-xs font-bold text-slate-100 truncate">
                 {currentUser?.full_name || currentUser?.username || 'User'}
               </div>
               <div className="text-[10px] text-slate-400 capitalize">
-                Role: <span className="text-amber-400 font-medium">{currentUser?.role || 'Pengguna'}</span>
+                Role:{' '}
+                <span className="text-amber-400 font-semibold">
+                  {currentUser?.role || 'Pengguna'}
+                </span>
               </div>
             </div>
           </div>
 
           <button
             onClick={onLogout}
-            className="p-1.5 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 rounded-xl transition-colors cursor-pointer"
             title="Keluar"
           >
             <LogOut size={15} />

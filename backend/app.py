@@ -10,13 +10,22 @@ from __future__ import annotations
 
 import logging
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 
-from backend.config import DEV_SECRET, load_config
+from backend.config import DEV_SECRET, PROJECT_ROOT, load_config
 from backend.db import init_db, seed_demo_users
 from backend.openapi import docs_bp
 from backend.rag_adapter import build_rag
-from backend.routes import auth_routes, chat_routes, document_routes, feedback_routes, stats_routes
+from backend.routes import (
+    auth_routes,
+    chat_routes,
+    document_routes,
+    feedback_routes,
+    incident_routes,
+    ml_routes,
+    stats_routes,
+    vision_routes,
+)
 
 log = logging.getLogger("sopgpt")
 
@@ -40,12 +49,38 @@ def create_app(config: dict | None = None, db=None, rag=None) -> Flask:
         if created:
             log.info("Akun demo dibuat: %s", ", ".join(created))
 
-    for bp in (auth_routes.bp, chat_routes.bp, document_routes.bp, feedback_routes.bp, stats_routes.bp, docs_bp):
+    for bp in (
+        auth_routes.bp,
+        chat_routes.bp,
+        document_routes.bp,
+        feedback_routes.bp,
+        incident_routes.bp,
+        ml_routes.bp,
+        stats_routes.bp,
+        vision_routes.bp,
+        docs_bp,
+    ):
         app.register_blueprint(bp)
 
     @app.get("/api/health")
     def health():
         return jsonify({"status": "ok", "rag_mode": app.extensions["rag"].name})
+
+    frontend_dist = PROJECT_ROOT / "frontend" / "dist"
+    if frontend_dist.is_dir():
+
+        @app.get("/")
+        def serve_index():
+            return send_from_directory(frontend_dist, "index.html")
+
+        @app.get("/<path:asset_path>")
+        def serve_frontend(asset_path: str):
+            if asset_path.startswith("api/") or asset_path == "api":
+                return jsonify({"error": "Endpoint tidak ditemukan."}), 404
+            target = frontend_dist / asset_path
+            if target.is_file():
+                return send_from_directory(frontend_dist, asset_path)
+            return send_from_directory(frontend_dist, "index.html")
 
     @app.after_request
     def cors(resp):

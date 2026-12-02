@@ -98,6 +98,16 @@ SPEC = {
             "get": {"tags": ["Feedback"], "summary": "Daftar feedback (admin)", "security": _SEC, "parameters": [{"name": "rating", "in": "query", "schema": {"type": "string", "enum": ["up", "down"]}}], "responses": {"200": _ok(_obj({"feedback": {"type": "array", "items": {"type": "object"}}})), "403": _ERR}},
         },
         "/api/stats": {"get": {"tags": ["Dashboard"], "summary": "Statistik dashboard (admin)", "security": _SEC, "responses": {"200": _ok(_obj({"totals": {"type": "object"}, "top_questions": {"type": "array", "items": _obj({"question": _S, "count": _I})}, "top_documents": {"type": "array", "items": _obj({"doc": _S, "count": _I})}, "questions_per_day": {"type": "array", "items": _obj({"date": _S, "count": _I})}})), "403": _ERR}}},
+        "/api/incidents/analyze": {
+            "post": {
+                "tags": ["Machine Learning"], "summary": "Analisis level risiko insiden K3 (TF-IDF + Random Forest) & rekomendasi SOP", "security": _SEC,
+                "requestBody": _json(_obj({"description": _S}, ["description"])),
+                "responses": {"200": _ok(_obj({"id": _S, "predicted_level": _S, "severity": _S, "confidence": {"type": "number"}, "probabilities": {"type": "object"}, "category": _S, "recommended_action": _S, "related_sops": {"type": "array", "items": {"$ref": "#/components/schemas/Source"}}})), "400": _ERR, "502": _ERR},
+            }
+        },
+        "/api/incidents": {
+            "get": {"tags": ["Machine Learning"], "summary": "Riwayat analisis insiden K3", "security": _SEC, "responses": {"200": _ok(_obj({"incidents": {"type": "array", "items": {"type": "object"}}}))}}
+        },
     },
 }
 

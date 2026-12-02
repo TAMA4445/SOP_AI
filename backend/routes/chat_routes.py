@@ -7,6 +7,7 @@ from flask import Blueprint, current_app, g, jsonify, request
 from backend.auth import error, require_auth
 from backend.db import get_db, new_id, now
 from backend.utils import iso
+from ml.topic_classifier import classify_topic
 
 bp = Blueprint("chat", __name__, url_prefix="/api")
 
@@ -47,6 +48,7 @@ def chat():
 
     answer = str(result.get("answer", ""))
     sources = result.get("sources") or []
+    topic_info = classify_topic(question)
     turn = {
         "_id": new_id(),
         "user_id": g.user["_id"],
@@ -54,11 +56,20 @@ def chat():
         "question": question,
         "answer": answer,
         "sources": sources,
+        "topic": topic_info["topic"],
+        "topic_confidence": topic_info["confidence"],
         "created_at": now(),
     }
     db.chat_history.insert_one(turn)
     return jsonify(
-        {"answer": answer, "sources": sources, "session_id": session_id, "message_id": turn["_id"]}
+        {
+            "answer": answer,
+            "sources": sources,
+            "session_id": session_id,
+            "message_id": turn["_id"],
+            "topic": topic_info["topic"],
+            "topic_confidence": topic_info["confidence"],
+        }
     )
 
 

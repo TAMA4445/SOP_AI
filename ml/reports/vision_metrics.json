@@ -1,0 +1,37 @@
+{
+  "coverall": {
+    "accuracy": 0.991,
+    "f1": 0.993,
+    "support_pos": 68
+  },
+  "helmet": {
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "support_pos": 69
+  },
+  "no_coverall": {
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "support_pos": 48
+  },
+  "no_helmet": {
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "support_pos": 24
+  },
+  "no_safety_shoes": {
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "support_pos": 48
+  },
+  "person": {
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "support_pos": 96
+  },
+  "safety_shoes": {
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "support_pos": 69
+  }
+}
